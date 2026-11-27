@@ -74,7 +74,9 @@
     }
     .fila.izq { animation-name: hacia-izq; }
     .fila.der { animation-name: hacia-der; }
-    .muro:hover .fila, .muro:focus-within .fila { animation-play-state: paused; }
+    /* Pausa al pasar el ratón, o al navegar con teclado (Tab). Un clic con el
+       ratón no debe dejarla parada: por eso :focus-visible y no :focus-within */
+    .muro:hover .fila, .muro:has(.card:focus-visible) .fila { animation-play-state: paused; }
     @keyframes hacia-izq { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
     @keyframes hacia-der { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 
@@ -323,6 +325,8 @@
     a.href = enlace;
     a.target = "_blank";
     a.rel = "noopener";
+    // Tras el clic (se abre en otra pestaña) quitar el foco para que la cinta siga
+    a.addEventListener("click", () => setTimeout(() => a.blur(), 0));
     a.innerHTML = `
       <div class="card-cab" style="background:${COLORES[i % COLORES.length]}">
         <span class="card-revista clamp1">${esc(p.revista || T.tipos[p.tipo.toLowerCase()] || "")}</span>

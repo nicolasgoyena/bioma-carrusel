@@ -1,21 +1,14 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Prueba bloque Liferay</title>
-<!-- Solo en esta página de prueba: simula las tipografías que ya carga la web de la UNAV -->
+<meta name="robots" content="noindex"><title>Prueba carrusel BIOMA</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-<style>body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff} .nota{color:#555;font-size:14px;margin:16px}</style>
-</head><body><p class="nota">Página de prueba: el bloque está pegado tal cual, sin iframe, a todo el ancho como en la página del BIOMA.</p>
+<style>body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff}</style>
+</head><body>
 <!--
-  Carrusel «Lo último de BIOMA» · versión para pegar en un contenido web de Liferay
-  ----------------------------------------------------------------------------------
-  - Bloque autocontenido: no carga librerías, scripts ni tipografías externas
-    (usa Playfair Display y Roboto, que ya carga la propia web de la UNAV).
-  - Lo único que pide fuera son los DATOS (CSV de solo lectura de la tabla de
-    producción científica del Instituto). Todo el texto se escapa antes de mostrarse.
-  - Estilos y script encapsulados (prefijo «bc-», sin variables globales), para no
-    interferir con el resto de la página.
-  - Idioma: cambiar data-lang="es" por data-lang="en" en la versión inglesa.
-  Contacto: Nicolás Goyena (Instituto BIOMA)
+  Carrusel de publicaciones - Instituto BIOMA
+  Datos: tabla de producción científica del Instituto (CSV, solo lectura).
+  Idioma: data-lang="es" o data-lang="en".
+  N. Goyena
 -->
 <div class="bc-root" data-lang="es">
 <style>
@@ -23,8 +16,7 @@
     --bc-blue: #5297d2; --bc-blue-light: #92c3ea; --bc-green: #475a23;
     --bc-lime: #babf0a; --bc-sand: #e8e3d9;
     --bc-serif: "Playfair Display", Georgia, "Times New Roman", serif;
-    /* La web de la UNAV ya carga Playfair Display y Roboto (cada peso como familia
-       propia: "Roboto Light", "Roboto Regular"…). Se usan esas; si no están, Arial. */
+    /* fuentes de la web UNAV */
     --bc-light:   "Roboto Light", Roboto, "Helvetica Neue", Arial, sans-serif;
     --bc-sans:    "Roboto Regular", Roboto, "Helvetica Neue", Arial, sans-serif;
     --bc-medium:  "Roboto Medium", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -66,7 +58,7 @@
   }
   .bc-fila.bc-izq { animation-name: bc-izq; }
   .bc-fila.bc-der { animation-name: bc-der; }
-  /* Pausa con el ratón encima o navegando con teclado (no tras un clic) */
+  /* pausa con hover o foco de teclado */
   .bc-muro:hover .bc-fila, .bc-muro:has(.bc-card:focus-visible) .bc-fila { animation-play-state: paused; }
   @keyframes bc-izq { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
   @keyframes bc-der { from { transform: translateX(-50%); } to { transform: translateX(0); } }
@@ -96,7 +88,7 @@
   .bc-c3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .bc-msg { padding: 0 24px; font-family: var(--bc-light); font-size: 16px; font-weight: 300; color: #fff; }
 
-  /* Se adapta al ancho del hueco donde se pegue, no al de la ventana */
+  /* responsive (ancho del contenedor) */
   @container (max-width: 1100px) {
     .bc { --bc-card-w: 380px; }
     .bc-intro { left: 40px; width: 250px; }
@@ -143,7 +135,6 @@
 <script>
 (function () {
   "use strict";
-  // Localiza su propio contenedor (el último .bc-root sin iniciar), sin usar IDs
   var roots = document.querySelectorAll(".bc-root:not([data-bc-ok])");
   var root = roots[roots.length - 1];
   if (!root) return;
@@ -186,14 +177,13 @@
 
   var $ = function (sel) { return root.querySelector(sel); };
 
-  // ---------- utilidades ----------
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  // Lector de CSV (RFC 4180: comillas, comas y saltos de línea dentro de campos)
+  // CSV con campos entre comillas
   function leerCSV(texto) {
     texto = texto.replace(/^\uFEFF/, "");
     var filas = [], fila = [], campo = "", comillas = false;
@@ -272,14 +262,12 @@
       var pub = mapa.get(clave);
       var m = normalizarNombre((r["Miembro"] || "").trim());
       if (m && pub.miembros.indexOf(m) === -1) pub.miembros.push(m);
-      // si alguna fila trae la revista o el cuartil, se aprovecha
       if (!pub.revista) pub.revista = (r["sourceTitle"] || "").trim();
       if (!pub.cuartil) pub.cuartil = (r["Cuartil JIF"] || "").trim();
     });
     return Array.from(mapa.values());
   }
 
-  // ---------- pintado ----------
   function crearCard(p, i) {
     var enlace = /^https?:\/\//i.test(p.url) ? p.url : "https://portalcientifico.unav.edu/unidades/22157/publicaciones";
     var q = /^Q[1-4]$/.test(p.cuartil) ? p.cuartil : "";
@@ -300,7 +288,7 @@
         (p.miembros.length ? '<p class="bc-autores bc-c1">' + esc(autoresTxt(p.miembros)) + '</p>' : '') +
         '<span class="bc-mas">' + esc(T.leer) + '</span>' +
       '</div>';
-    // tras el clic (se abre en otra pestaña) se quita el foco para que la cinta siga
+    // quitar foco tras el clic para que no se quede en pausa
     a.addEventListener("click", function () { setTimeout(function () { a.blur(); }, 0); });
     return a;
   }
@@ -320,7 +308,6 @@
     $(".bc-muro").innerHTML = '<p class="bc-msg">' + esc(txt) + "</p>";
   }
 
-  // ---------- inicio ----------
   $(".bc-h").textContent = T.titulo;
   $(".bc-resumen").textContent = T.cargando;
   $(".bc-todas").textContent = T.verTodas;

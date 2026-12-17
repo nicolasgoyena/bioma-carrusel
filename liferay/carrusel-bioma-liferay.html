@@ -1,16 +1,9 @@
-<!--
-  Carrusel de publicaciones - Instituto BIOMA
-  Datos: tabla de producción científica del Instituto (CSV, solo lectura).
-  Idioma: data-lang="es" o data-lang="en".
-  N. Goyena
--->
 <div class="bc-root" data-lang="es">
 <style>
   .bc-root {
     --bc-blue: #5297d2; --bc-blue-light: #92c3ea; --bc-green: #475a23;
     --bc-lime: #babf0a; --bc-sand: #e8e3d9;
     --bc-serif: "Playfair Display", Georgia, "Times New Roman", serif;
-    /* fuentes de la web UNAV */
     --bc-light:   "Roboto Light", Roboto, "Helvetica Neue", Arial, sans-serif;
     --bc-sans:    "Roboto Regular", Roboto, "Helvetica Neue", Arial, sans-serif;
     --bc-medium:  "Roboto Medium", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -52,7 +45,6 @@
   }
   .bc-fila.bc-izq { animation-name: bc-izq; }
   .bc-fila.bc-der { animation-name: bc-der; }
-  /* pausa con hover o foco de teclado */
   .bc-muro:hover .bc-fila, .bc-muro:has(.bc-card:focus-visible) .bc-fila { animation-play-state: paused; }
   @keyframes bc-izq { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
   @keyframes bc-der { from { transform: translateX(-50%); } to { transform: translateX(0); } }
@@ -82,7 +74,6 @@
   .bc-c3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .bc-msg { padding: 0 24px; font-family: var(--bc-light); font-size: 16px; font-weight: 300; color: #fff; }
 
-  /* responsive (ancho del contenedor) */
   @container (max-width: 1100px) {
     .bc { --bc-card-w: 380px; }
     .bc-intro { left: 40px; width: 250px; }
@@ -177,7 +168,6 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
-  // CSV con campos entre comillas
   function leerCSV(texto) {
     texto = texto.replace(/^\uFEFF/, "");
     var filas = [], fila = [], campo = "", comillas = false;
@@ -282,7 +272,6 @@
         (p.miembros.length ? '<p class="bc-autores bc-c1">' + esc(autoresTxt(p.miembros)) + '</p>' : '') +
         '<span class="bc-mas">' + esc(T.leer) + '</span>' +
       '</div>';
-    // quitar foco tras el clic para que no se quede en pausa
     a.addEventListener("click", function () { setTimeout(function () { a.blur(); }, 0); });
     return a;
   }

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Prueba bloque Liferay</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4} .col{max-width:1140px;margin:32px auto;padding:0 16px} .nota{color:#555;font-size:14px;margin:16px 0}</style>
+</head><body><div class="col"><p class="nota">Página de prueba: el bloque está pegado tal cual, sin iframe, dentro de una columna como la de la web de la UNAV.</p>
+<!--
+  Carrusel «Lo último de BIOMA» · versión para pegar en un contenido web de Liferay
+  ----------------------------------------------------------------------------------
+  - Bloque autocontenido: no carga librerías, scripts ni tipografías externas.
+  - Lo único que pide fuera son los DATOS (CSV de solo lectura de la tabla de
+    producción científica del Instituto). Todo el texto se escapa antes de mostrarse.
+  - Estilos y script encapsulados (prefijo «bc-», sin variables globales), para no
+    interferir con el resto de la página.
+  - Idioma: cambiar data-lang="en" por data-lang="en" en la versión inglesa.
+  Contacto: Nicolás Goyena (Instituto BIOMA)
+-->
+<div class="bc-root" data-lang="en">
+<style>
+  .bc-root {
+    --bc-blue: #5297d2; --bc-blue-light: #92c3ea; --bc-green: #475a23;
+    --bc-lime: #babf0a; --bc-sand: #e8e3d9;
+    --bc-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --bc-sans: Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bc-card-w: 440px; --bc-card-h: 252px; --bc-gap: 20px;
+    container-type: inline-size;
+    width: 100%;
+  }
+  .bc-root * { box-sizing: border-box; margin: 0; padding: 0; }
+  .bc {
+    position: relative; height: 600px; overflow: hidden;
+    background: var(--bc-green); color: #fff; font-family: var(--bc-sans);
+  }
+  .bc-tubos { position: absolute; left: 0; top: 0; width: 420px; height: 100%; pointer-events: none; }
+  .bc-tubos path { fill: none; stroke-linecap: round; }
+  .bc-intro {
+    position: absolute; left: 64px; top: 0; bottom: 0; width: 300px; z-index: 2;
+    display: flex; flex-direction: column; justify-content: center; gap: 22px;
+  }
+  .bc-intro h2 {
+    font-family: var(--bc-serif); font-weight: 700; color: #fff;
+    font-size: 54px; line-height: 1.05; letter-spacing: -0.5px;
+  }
+  .bc-intro p { font-size: 18px; font-weight: 300; line-height: 1.5; color: #fff; }
+  .bc-todas, .bc-todas:hover, .bc-todas:visited {
+    align-self: flex-start; color: #fff; text-decoration: none;
+    font-size: 16px; font-weight: 500;
+    padding-bottom: 4px; border-bottom: 3px solid var(--bc-lime);
+  }
+  .bc-muro {
+    position: absolute; left: 400px; right: 0; top: 0; bottom: 0; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; gap: var(--bc-gap);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 80px, #000 calc(100% - 40px), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 80px, #000 calc(100% - 40px), transparent 100%);
+  }
+  .bc-fila {
+    display: flex; gap: var(--bc-gap); padding-right: var(--bc-gap); padding-block: 8px;
+    width: max-content; animation-timing-function: linear; animation-iteration-count: infinite;
+  }
+  .bc-fila.bc-izq { animation-name: bc-izq; }
+  .bc-fila.bc-der { animation-name: bc-der; }
+  /* Pausa con el ratón encima o navegando con teclado (no tras un clic) */
+  .bc-muro:hover .bc-fila, .bc-muro:has(.bc-card:focus-visible) .bc-fila { animation-play-state: paused; }
+  @keyframes bc-izq { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+  @keyframes bc-der { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+  .bc-card, .bc-card:hover, .bc-card:visited {
+    flex: 0 0 auto; width: var(--bc-card-w); height: var(--bc-card-h);
+    display: flex; flex-direction: column; border-radius: 26px; overflow: hidden;
+    background: #fff; color: #000; text-decoration: none;
+    box-shadow: 0 14px 32px rgba(20, 30, 5, 0.32);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;
+  }
+  .bc-card:hover { transform: translateY(-6px) rotate(-0.8deg); box-shadow: 0 22px 44px rgba(20, 30, 5, 0.45); }
+  .bc-card:focus-visible, .bc-todas:focus-visible { outline: 3px solid var(--bc-lime); outline-offset: 4px; }
+  .bc-cab { height: 60px; flex: 0 0 auto; padding: 0 22px; display: flex; align-items: center; gap: 12px; }
+  .bc-revista { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: #000; }
+  .bc-q { background: #fff; color: #000; border-radius: 99px; padding: 3px 10px; font-weight: 700; font-size: 13px; }
+  .bc-cuerpo { flex: 1; min-height: 0; padding: 16px 22px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .bc-titulo { font-family: var(--bc-serif); font-weight: 700; font-size: 19px; line-height: 1.3; color: #000; }
+  .bc-autores { font-size: 14px; line-height: 1.4; color: #3d3d3d; }
+  .bc-mas {
+    margin-top: auto; font-size: 14px; font-weight: 500; color: var(--bc-green);
+    text-decoration: underline; text-decoration-color: var(--bc-lime);
+    text-underline-offset: 5px; text-decoration-thickness: 2px;
+  }
+  .bc-card:hover .bc-mas { text-decoration-thickness: 3px; }
+  .bc-c1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .bc-c3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bc-msg { padding: 0 24px; font-size: 16px; font-weight: 300; color: #fff; }
+
+  /* Se adapta al ancho del hueco donde se pegue, no al de la ventana */
+  @container (max-width: 1100px) {
+    .bc { --bc-card-w: 380px; }
+    .bc-intro { left: 40px; width: 250px; }
+    .bc-intro h2 { font-size: 44px; }
+    .bc-muro { left: 320px; }
+  }
+  @container (max-width: 760px) {
+    .bc { --bc-card-w: 290px; --bc-card-h: 206px; --bc-gap: 12px; }
+    .bc-tubos { display: none; }
+    .bc-intro { position: static; width: auto; padding: 24px 20px 12px; gap: 10px; }
+    .bc-intro h2 { font-size: 32px; }
+    .bc-intro p { font-size: 15px; }
+    .bc-todas { font-size: 14px; }
+    .bc-muro { position: static; justify-content: flex-start; -webkit-mask-image: none; mask-image: none; }
+    .bc-cab { height: 48px; padding: 0 16px; }
+    .bc-cuerpo { padding: 12px 16px 14px; gap: 6px; }
+    .bc-titulo { font-size: 16px; }
+    .bc-autores, .bc-mas { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bc-fila { animation: none !important; }
+    .bc-muro { overflow-x: auto; }
+    .bc-card { transition: none; }
+  }
+</style>
+
+<section class="bc">
+  <svg class="bc-tubos" aria-hidden="true" viewBox="0 0 420 600" preserveAspectRatio="xMinYMax slice">
+    <path d="M -80 480 C 110 480 230 430 300 350" stroke="#babf0a" stroke-width="70"></path>
+    <path d="M 190 690 C 190 615 240 568 320 568" stroke="#92c3ea" stroke-width="70"></path>
+    <path d="M -60 40 C 40 40 90 10 110 -60" stroke="#5297d2" stroke-width="56"></path>
+  </svg>
+  <div class="bc-intro">
+    <h2 class="bc-h"></h2>
+    <p class="bc-resumen"></p>
+    <a class="bc-todas" href="https://portalcientifico.unav.edu/unidades/22157/publicaciones" target="_blank" rel="noopener"></a>
+  </div>
+  <div class="bc-muro">
+    <div class="bc-fila bc-izq"></div>
+    <div class="bc-fila bc-der"></div>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  // Localiza su propio contenedor (el último .bc-root sin iniciar), sin usar IDs
+  var roots = document.querySelectorAll(".bc-root:not([data-bc-ok])");
+  var root = roots[roots.length - 1];
+  if (!root) return;
+  root.setAttribute("data-bc-ok", "1");
+
+  var CSV_URL = "https://docs.google.com/spreadsheets/d/1tMv-ttzHwAf3ig7FYrpT2cBZxDDrz4gVSJ4EChf6nz0/export?format=csv&gid=1652416312";
+  var TIPOS_PERMITIDOS = ["artículo", "revisión", "artículo de datos", "libro",
+                          "capítulo de libro", "aportación congreso", "aportación a congreso"];
+  var MAX_PUBLICACIONES = 30;
+  var VELOCIDAD_PX_S = 28;
+  var COLORES = ["#92c3ea", "#babf0a", "#e8e3d9", "#5297d2"];
+
+  var TEXTOS = {
+    es: {
+      titulo: "Lo último de BIOMA",
+      cargando: "Cargando publicaciones…",
+      verTodas: "Ver todas en el Portal Científico",
+      leer: "Leer la publicación",
+      resumen: function (a) { return "Trabajos publicados en " + a + " por investigadores del instituto."; },
+      sinDatos: "Todavía no hay publicaciones de este año.",
+      error: "No se han podido cargar las publicaciones.",
+      y: " y ", mas: function (n) { return " y " + n + " más"; },
+      tipos: { "libro": "Libro", "capítulo de libro": "Capítulo de libro",
+               "aportación congreso": "Congreso", "aportación a congreso": "Congreso" }
+    },
+    en: {
+      titulo: "Latest from BIOMA",
+      cargando: "Loading publications…",
+      verTodas: "See all on the Research Portal",
+      leer: "Read the publication",
+      resumen: function (a) { return "Publications from " + a + " by researchers at the institute."; },
+      sinDatos: "No publications yet this year.",
+      error: "Publications could not be loaded.",
+      y: " and ", mas: function (n) { return " and " + n + " more"; },
+      tipos: { "libro": "Book", "capítulo de libro": "Book chapter",
+               "aportación congreso": "Conference paper", "aportación a congreso": "Conference paper" }
+    }
+  };
+  var T = TEXTOS[root.getAttribute("data-lang") === "en" ? "en" : "es"];
+
+  var $ = function (sel) { return root.querySelector(sel); };
+
+  // ---------- utilidades ----------
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // Lector de CSV (RFC 4180: comillas, comas y saltos de línea dentro de campos)
+  function leerCSV(texto) {
+    texto = texto.replace(/^\uFEFF/, "");
+    var filas = [], fila = [], campo = "", comillas = false;
+    for (var i = 0; i < texto.length; i++) {
+      var c = texto[i];
+      if (comillas) {
+        if (c === '"') {
+          if (texto[i + 1] === '"') { campo += '"'; i++; } else { comillas = false; }
+        } else { campo += c; }
+      } else if (c === '"') { comillas = true; }
+      else if (c === ",") { fila.push(campo); campo = ""; }
+      else if (c === "\n") { fila.push(campo); filas.push(fila); fila = []; campo = ""; }
+      else if (c !== "\r") { campo += c; }
+    }
+    if (campo !== "" || fila.length) { fila.push(campo); filas.push(fila); }
+    var cab = (filas.shift() || []).map(function (h) { return h.trim(); });
+    return filas
+      .filter(function (f) { return f.some(function (v) { return v.trim() !== ""; }); })
+      .map(function (f) {
+        var o = {};
+        cab.forEach(function (h, k) { o[h] = f[k] == null ? "" : f[k]; });
+        return o;
+      });
+  }
+
+  function normalizarNombre(raw) {
+    var p = raw.split(",");
+    if (p.length >= 2) {
+      var nombre = p.slice(1).join(",").trim();
+      if (nombre) return nombre + " " + p[0].trim();
+    }
+    return raw.trim();
+  }
+
+  function normalizarTitulo(t) {
+    var letras = t.replace(/[^A-Za-zÀ-ÿ]/g, "");
+    if (letras.length > 10 && letras === letras.toUpperCase()) {
+      var s = t.toLowerCase();
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+    return t;
+  }
+
+  function autoresTxt(a) {
+    if (a.length <= 2) return a.join(T.y);
+    return a[0] + ", " + a[1] + T.mas(a.length - 2);
+  }
+
+  function mezclar(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function agrupar(rows) {
+    var mapa = new Map();
+    rows.forEach(function (r) {
+      var titulo = (r["Título"] || "").trim();
+      if (!titulo) return;
+      var url = (r["URL"] || "").trim();
+      var clave = (r["ID"] || "").trim() || url || titulo;
+      if (!mapa.has(clave)) {
+        mapa.set(clave, {
+          titulo: normalizarTitulo(titulo),
+          anio: (r["Año de publicación"] || "").trim(),
+          tipo: (r["Tipo de publicación"] || "").trim(),
+          revista: (r["sourceTitle"] || "").trim(),
+          cuartil: (r["Cuartil JIF"] || "").trim(),
+          url: url,
+          miembros: []
+        });
+      }
+      var pub = mapa.get(clave);
+      var m = normalizarNombre((r["Miembro"] || "").trim());
+      if (m && pub.miembros.indexOf(m) === -1) pub.miembros.push(m);
+      // si alguna fila trae la revista o el cuartil, se aprovecha
+      if (!pub.revista) pub.revista = (r["sourceTitle"] || "").trim();
+      if (!pub.cuartil) pub.cuartil = (r["Cuartil JIF"] || "").trim();
+    });
+    return Array.from(mapa.values());
+  }
+
+  // ---------- pintado ----------
+  function crearCard(p, i) {
+    var enlace = /^https?:\/\//i.test(p.url) ? p.url : "https://portalcientifico.unav.edu/unidades/22157/publicaciones";
+    var q = /^Q[1-4]$/.test(p.cuartil) ? p.cuartil : "";
+    var etiqueta = p.revista || T.tipos[p.tipo.toLowerCase()] || "";
+
+    var a = document.createElement("a");
+    a.className = "bc-card";
+    a.href = enlace;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML =
+      '<div class="bc-cab" style="background:' + COLORES[i % COLORES.length] + '">' +
+        '<span class="bc-revista bc-c1">' + esc(etiqueta) + '</span>' +
+        (q ? '<span class="bc-q">' + q + '</span>' : '') +
+      '</div>' +
+      '<div class="bc-cuerpo">' +
+        '<h3 class="bc-titulo bc-c3">' + esc(p.titulo) + '</h3>' +
+        (p.miembros.length ? '<p class="bc-autores bc-c1">' + esc(autoresTxt(p.miembros)) + '</p>' : '') +
+        '<span class="bc-mas">' + esc(T.leer) + '</span>' +
+      '</div>';
+    // tras el clic (se abre en otra pestaña) se quita el foco para que la cinta siga
+    a.addEventListener("click", function () { setTimeout(function () { a.blur(); }, 0); });
+    return a;
+  }
+
+  function pintarFila(fila, pubs, offsetColor) {
+    fila.innerHTML = "";
+    if (!pubs.length) { fila.style.display = "none"; return; }
+    pubs.concat(pubs).forEach(function (p, i) {
+      var card = crearCard(p, (i % pubs.length) * 2 + offsetColor);
+      if (i >= pubs.length) { card.setAttribute("aria-hidden", "true"); card.tabIndex = -1; }
+      fila.appendChild(card);
+    });
+    fila.style.animationDuration = Math.max(40, (fila.scrollWidth / 2) / VELOCIDAD_PX_S) + "s";
+  }
+
+  function mensaje(txt) {
+    $(".bc-muro").innerHTML = '<p class="bc-msg">' + esc(txt) + "</p>";
+  }
+
+  // ---------- inicio ----------
+  $(".bc-h").textContent = T.titulo;
+  $(".bc-resumen").textContent = T.cargando;
+  $(".bc-todas").textContent = T.verTodas;
+  root.querySelector(".bc").setAttribute("aria-label", T.titulo);
+
+  fetch(CSV_URL + "&t=" + Date.now(), { cache: "no-store", credentials: "omit" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function (txt) {
+      var filas = leerCSV(txt).filter(function (r) {
+        return TIPOS_PERMITIDOS.indexOf((r["Tipo de publicación"] || "").trim().toLowerCase()) !== -1;
+      });
+      var anio = String(new Date().getFullYear());
+      var delAnio = agrupar(filas).filter(function (p) { return p.anio === anio; });
+
+      $(".bc-resumen").textContent = T.resumen(anio);
+      if (!delAnio.length) { mensaje(T.sinDatos); return; }
+
+      var elegidas = mezclar(delAnio).slice(0, MAX_PUBLICACIONES);
+      var f1 = elegidas.length < 8 ? elegidas : elegidas.filter(function (_, i) { return i % 2 === 0; });
+      var f2 = elegidas.length < 8 ? [] : elegidas.filter(function (_, i) { return i % 2 === 1; });
+
+      var listo = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      return listo.then(function () {
+        pintarFila($(".bc-izq"), f1, 0);
+        pintarFila($(".bc-der"), f2, 1);
+      });
+    })
+    .catch(function (err) {
+      if (window.console) console.error("Carrusel BIOMA:", err);
+      $(".bc-resumen").textContent = "";
+      mensaje(T.error);
+    });
+})();
+</script>
+</div>
+
+</div></body></html>
